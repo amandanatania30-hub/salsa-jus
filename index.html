@@ -1,0 +1,847 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juicy Day</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f8fb;color:#344b56}
+:root{--blue:#69a8c4;--light:#e3f3f8;--dark:#355b6c;--pink:#fff0ef}
+header{background:white;position:sticky;top:0;z-index:5;padding:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;box-shadow:0 2px 10px #0001}
+.logo{font-size:25px;font-weight:bold;color:var(--blue)}
+button{background:var(--blue);color:white;border:0;border-radius:12px;padding:11px 15px;margin:3px;cursor:pointer;font-weight:bold}
+button:hover{filter:brightness(1.1)}
+.secondary{background:var(--light);color:var(--dark)}
+.danger{background:#d75d5d}
+main{max-width:1100px;margin:auto;padding:20px}
+.hero{background:linear-gradient(135deg,#d9eff8,#e9f8e7);padding:35px;border-radius:22px}
+.hero h1{font-size:38px;color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card,.panel{background:white;padding:15px;border-radius:18px;margin:10px 0;box-shadow:0 3px 15px #00000008}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:13px}
+.price{color:var(--blue);font-weight:bold}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:7px 0;font-size:15px}
+textarea{min-height:90px}
+label{font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:12px;z-index:20}
+.modal-content{background:white;padding:20px;border-radius:20px;max-width:700px;width:100%;max-height:90vh;overflow:auto}
+.close{float:right;background:#eee;color:#333}
+.option{padding:12px;border:1px solid #eee;border-radius:12px;margin:8px 0}
+.option input[type=checkbox],.option input[type=radio]{width:auto}
+.cart{position:fixed;bottom:15px;right:15px;z-index:10}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#355b6c;color:white;padding:12px 20px;border-radius:30px;opacity:0;transition:.3s;z-index:30}
+#toast.show{opacity:1}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--light);padding:18px;border-radius:14px}
+.stat strong{font-size:23px;color:var(--blue)}
+.driver-track{height:100px;background:#eaf1e8;border-radius:14px;position:relative;overflow:hidden;margin:15px 0}
+.driver{position:absolute;top:25px;left:5%;font-size:35px;animation:ride 7s linear infinite}
+@keyframes ride{0%{left:3%}50%{left:75%}100%{left:3%}}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes success{0%{transform:scale(.3);opacity:0}80%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.stars{color:#e5a323;font-size:22px}
+.qr{width:200px;height:200px;display:grid;grid-template-columns:repeat(21,1fr);margin:15px auto;border:7px solid white;box-shadow:0 0 0 1px #ddd}
+.qr div{background:white}
+.qr .black{background:black}
+hr{border:0;border-top:1px solid #eee;margin:12px 0}
+.promo{background:#fff0ef;border-radius:14px;padding:15px;margin:10px 0}
+.expense-table-wrap{overflow-x:auto;margin-top:12px}
+.expense-table{width:100%;border-collapse:collapse;min-width:760px}
+.expense-table th,.expense-table td{padding:11px;text-align:left;border-bottom:1px solid #e8eef1;font-size:14px}
+.expense-table th{background:var(--light);color:var(--dark)}
+.expense-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.expense-stat{background:var(--light);padding:15px;border-radius:13px}
+.expense-stat strong{display:block;color:var(--blue);font-size:20px;margin-top:7px}
+.expense-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.profit-positive{color:#168653!important}
+.profit-negative{color:#d34b4b!important}
+@media(max-width:600px){
+header{justify-content:center;gap:10px}
+main{padding:12px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.card{padding:9px}
+.card img{height:125px}
+.hero h1{font-size:27px}
+}
+@media print{
+body *{visibility:hidden}
+#receipt,#receipt *{visibility:visible}
+#receipt{position:absolute;top:0;left:0;width:100%}
+body.print-expenses *{visibility:hidden}
+body.print-expenses #expensePrint,body.print-expenses #expensePrint *{visibility:visible}
+body.print-expenses #expensePrint{position:absolute;top:0;left:0;width:100%;padding:15px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🍹 Juicy Day</div>
+<nav>
+<button class="secondary" onclick="page('home')">Beranda</button>
+<button class="secondary" onclick="page('trackingPage')">Pesanan</button>
+<button class="secondary" onclick="login('owner')">Owner</button>
+<button class="secondary" onclick="login('cashier')">Kasir</button>
+</nav>
+</header>
+
+<main id="home">
+<div class="hero">
+<h1>Welcome to Juicy Day 🍹</h1>
+<p>Fresh Fruits, Fresh Mood!</p>
+<p>Jus segar untuk menemani harimu.</p>
+<button onclick="document.getElementById('drinks').scrollIntoView({behavior:'smooth'})">Pesan Sekarang</button>
+</div>
+<div id="promoHome"></div>
+<h2 id="drinks">🍓 Menu Jus</h2><div id="drinkMenu" class="grid"></div>
+<h2>🥤 Smoothies</h2><div id="smoothieMenu" class="grid"></div>
+<h2>🍋 Minuman Segar</h2><div id="otherMenu" class="grid"></div>
+<h2>⭐ Review Pembeli</h2><div id="reviews" class="panel"></div>
+</main>
+
+<main id="checkoutPage" class="hidden">
+<button class="secondary" onclick="page('home')">← Kembali</button>
+<h1>Checkout</h1>
+<div class="panel">
+<h3>👤 Data Pembeli</h3>
+<input id="buyerName" placeholder="Nama pembeli">
+<textarea id="buyerAddress" placeholder="Alamat lengkap"></textarea>
+<input id="buyerPhone" placeholder="Nomor telepon">
+</div>
+<div class="panel"><h3>🛒 Pesanan</h3><div id="checkoutItems"></div></div>
+<div class="panel">
+<h3>🚚 Pilihan Ongkir</h3>
+<select id="shipping" onchange="updateSummary()">
+<option value="5000">Hemat - Rp5.000</option>
+<option value="8000">Reguler - Rp8.000</option>
+<option value="12000">Express - Rp12.000</option>
+<option value="18000">Instant - Rp18.000</option>
+</select>
+</div>
+<div class="panel"><h3>🎟️ Voucher tersedia</h3><div id="voucherList"></div></div>
+<div class="panel">
+<h3>💳 Pembayaran</h3>
+<select id="payment" onchange="paymentView()">
+<option value="QRIS">QRIS</option>
+<option value="Transfer Bank">Transfer Bank</option>
+<option value="COD">Bayar di tempat (COD)</option>
+</select>
+<div id="paymentDetails"></div>
+</div>
+<div class="panel">
+<h3>💰 Ringkasan</h3>
+<div id="paymentSummary"></div>
+<button style="width:100%" onclick="pay()">Bayar & Pesan</button>
+</div>
+</main>
+
+<main id="trackingPage" class="hidden">
+<h1>📦 Pelacakan Pesanan</h1>
+<div id="tracking"></div>
+</main>
+
+<main id="ownerPage" class="hidden">
+<h1>👑 Dashboard Owner</h1>
+<button class="secondary" onclick="page('home')">Kembali</button>
+<div class="panel">
+<h3>📊 Penjualan</h3>
+<div class="stat-grid">
+<div class="stat">Hari ini<br><strong id="salesToday">Rp0</strong></div>
+<div class="stat">Minggu ini<br><strong id="salesWeek">Rp0</strong></div>
+<div class="stat">Bulan ini<br><strong id="salesMonth">Rp0</strong></div>
+<div class="stat">Tahun ini<br><strong id="salesYear">Rp0</strong></div>
+</div>
+</div>
+<div class="panel">
+<h3>➕ Tambah Menu</h3>
+<input id="newName" placeholder="Nama menu">
+<input id="newPrice" type="number" placeholder="Harga">
+<input id="newStock" type="number" placeholder="Stok">
+<select id="newCategory">
+<option value="drink">Menu Jus</option>
+<option value="smoothie">Smoothies</option>
+<option value="other">Minuman Segar</option>
+</select>
+<label>📸 Upload Foto Menu</label>
+<input type="file" id="newImage" accept="image/*" onchange="previewNewImage()">
+<div id="imagePreview"></div>
+<button onclick="addMenu()">Tambah Menu</button>
+</div>
+<div class="panel"><h3>✏️ Edit Menu, Foto & Stok</h3><div id="ownerMenu"></div></div>
+<div class="panel">
+<h3>🎟️ Buat Voucher</h3>
+<input id="voucherName" placeholder="Nama voucher">
+<input id="voucherValue" type="number" placeholder="Nilai diskon">
+<select id="voucherType">
+<option value="percent">Diskon Persen (%)</option>
+<option value="amount">Potongan Rupiah</option>
+<option value="shipping">Gratis Ongkir</option>
+</select>
+<input id="voucherMin" type="number" placeholder="Minimum pembelian">
+<button onclick="addVoucher()">Buat Voucher</button>
+<div id="ownerVouchers"></div>
+</div>
+<div class="panel">
+<h3>🔥 Flash Sale</h3>
+<select id="flashMenu"></select>
+<input id="flashPrice" type="number" placeholder="Harga Flash Sale">
+<input id="flashStock" type="number" placeholder="Jumlah stok Flash Sale">
+<button onclick="createFlash()">Buat Flash Sale</button>
+<div id="ownerFlash"></div>
+</div>
+<div class="panel">
+<h3>🎁 Promo Buy 1 Get 1</h3>
+<select id="bogoMenu"></select>
+<input id="bogoStock" type="number" placeholder="Jumlah stok promo B1G1">
+<button onclick="createBogo()">Aktifkan Buy 1 Get 1</button>
+<div id="ownerBogo"></div>
+</div>
+<div class="panel"><h3>📦 Pesanan</h3><div id="ownerOrders"></div></div>
+
+<!-- DASHBOARD PENGELUARAN -->
+<div class="panel" id="expenseDashboard">
+<h3>💸 Dashboard Pengeluaran</h3>
+<p>Catat pembelian bahan baku dan kebutuhan operasional Juicy Day.</p>
+<div class="expense-stats">
+<div class="expense-stat">Pengeluaran Hari Ini<strong id="expenseToday">Rp0</strong></div>
+<div class="expense-stat">Pengeluaran Minggu Ini<strong id="expenseWeek">Rp0</strong></div>
+<div class="expense-stat">Pengeluaran Bulan Ini<strong id="expenseMonth">Rp0</strong></div>
+<div class="expense-stat">Keuntungan Bersih Bulan Ini<strong id="expenseProfit" class="profit-positive">Rp0</strong></div>
+</div>
+<hr>
+<h3>➕ Tambah Pengeluaran</h3>
+<form id="expenseForm" onsubmit="submitExpense(event)">
+<input type="hidden" id="expenseEditId">
+<div class="expense-form-grid">
+<div><label>Nama Barang / Kebutuhan</label><input id="expenseName" placeholder="Contoh: Cup plastik" required></div>
+<div><label>Kategori</label>
+<select id="expenseCategory" required>
+<option value="">Pilih kategori</option>
+<option>Buah</option><option>Susu</option><option>Gula</option>
+<option>Kemasan</option><option>Peralatan</option><option>Operasional</option>
+</select></div>
+<div><label>Jumlah Barang</label><input id="expenseQuantity" type="number" min="1" placeholder="Contoh: 10" required></div>
+<div><label>Total Harga (Rp)</label><input id="expensePrice" type="number" min="1" placeholder="Contoh: 50000" required></div>
+<div><label>Tanggal Pembelian</label><input id="expenseDate" type="date" required></div>
+<div><label>Keterangan</label><input id="expenseNote" placeholder="Catatan tambahan"></div>
+</div>
+<button type="submit" id="expenseSubmit">💾 Simpan Pengeluaran</button>
+<button type="button" class="secondary" onclick="resetExpenseForm()">Batal</button>
+</form>
+<hr>
+<div class="row">
+<h3>📋 Riwayat Pengeluaran</h3>
+<select id="expenseFilter" style="max-width:190px" onchange="renderExpenses()">
+<option value="all">Semua Pengeluaran</option>
+<option value="today">Hari Ini</option>
+<option value="week">Minggu Ini</option>
+<option value="month">Bulan Ini</option>
+</select>
+</div>
+<div class="expense-table-wrap">
+<table class="expense-table">
+<thead><tr><th>Tanggal</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Total Harga</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+<tbody id="expenseList"></tbody>
+</table>
+</div>
+<div class="row" style="margin-top:12px">
+<strong id="expenseFilteredTotal">Total: Rp0</strong>
+<button class="secondary" onclick="printExpenseReport()">🖨️ Cetak Laporan Pengeluaran</button>
+</div>
+<div id="expensePrint" class="hidden"></div>
+</div>
+</main>
+
+<main id="cashierPage" class="hidden">
+<h1>🧾 Dashboard Kasir</h1>
+<button class="secondary" onclick="page('home')">Kembali</button>
+<div class="panel">
+<h3>📊 Rekap</h3>
+<div class="stat-grid">
+<div class="stat">Hari ini<br><strong id="cashToday">Rp0</strong></div>
+<div class="stat">Minggu ini<br><strong id="cashWeek">Rp0</strong></div>
+<div class="stat">Bulan ini<br><strong id="cashMonth">Rp0</strong></div>
+</div>
+</div>
+<div class="panel"><h3>🛍️ Pembelian di Tempat</h3><button onclick="openStoreOrder()">+ Transaksi Baru</button></div>
+<div class="panel"><h3>🔍 Cari Transaksi</h3><input id="searchTransaction" placeholder="Cari transaksi..." oninput="renderCashier()"></div>
+<div class="panel"><h3>🧾 Pesanan Masuk</h3><div id="cashOrders"></div></div>
+<div class="panel"><h3>🕐 Riwayat</h3><div id="history"></div></div>
+</main>
+
+<button class="cart" onclick="openCart()">🛒 Keranjang <span id="cartCount">0</span></button>
+<div id="modal" class="modal hidden"><div class="modal-content" id="modalContent"></div></div>
+<div id="toast"></div>
+<footer style="text-align:center;padding:30px;color:#777">🍹 Juicy Day • Fresh Fruits • Fresh Mood</footer>
+
+<script>
+const starter=[
+{id:1,name:"Jus Strawberry",price:18000,stock:20,category:"drink",image:"https://images.unsplash.com/photo- strawberry?auto=format&fit=crop&w=600&q=80"},
+{id:2,name:"Jus Mangga",price:18000,stock:20,category:"drink",image:"https://images.unsplash.com/photo-1605027990121-0a3e6f8b0e1f?auto=format&fit=crop&w=600&q=80"},
+{id:3,name:"Jus Alpukat",price:20000,stock:15,category:"drink",image:"https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=600&q=80"},
+{id:4,name:"Jus Jeruk",price:15000,stock:20,category:"drink",image:"https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80"},
+{id:5,name:"Jus Naga",price:18000,stock:15,category:"drink",image:"https://images.unsplash.com/photo-1527324688151-3a5a1c1d4e8a?auto=format&fit=crop&w=600&q=80"},
+{id:6,name:"Jus Semangka",price:15000,stock:20,category:"drink",image:"https://images.unsplash.com/photo-1523677011781-c91d1bbe2f9e?auto=format&fit=crop&w=600&q=80"},
+{id:7,name:"Jus Melon",price:16000,stock:15,category:"drink",image:"https://images.unsplash.com/photo-1622597467836-f3285f2131b8?auto=format&fit=crop&w=600&q=80"},
+{id:8,name:"Jus Apel",price:16000,stock:15,category:"drink",image:"https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?auto=format&fit=crop&w=600&q=80"},
+{id:9,name:"Banana Smoothie",price:20000,stock:15,category:"smoothie",image:"https://images.unsplash.com/photo-1570696516188-ade861b84a49?auto=format&fit=crop&w=600&q=80"},
+{id:10,name:"Berry Smoothie",price:22000,stock:12,category:"smoothie",image:"https://images.unsplash.com/photo- smoothie?auto=format&fit=crop&w=600&q=80"},
+{id:11,name:"Avocado Smoothie",price:22000,stock:12,category:"smoothie",image:"https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=600&q=80"},
+{id:12,name:"Lemon Tea",price:12000,stock:20,category:"other",image:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd7?auto=format&fit=crop&w=600&q=80"},
+{id:13,name:"Es Lemon",price:12000,stock:20,category:"other",image:"https://images.unsplash.com/photo-1513558161293-cdaf765edfd7?auto=format&fit=crop&w=600&q=80"},
+{id:14,name:"Infused Water",price:10000,stock:15,category:"other",image:"https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80"}
+];
+
+let menu=JSON.parse(localStorage.getItem("jd_menu")||"null")||starter;
+let cart=[];
+let selectedVoucher=null;
+let orders=JSON.parse(localStorage.getItem("jd_orders")||"[]");
+let expenses=JSON.parse(localStorage.getItem("jd_expenses")||"[]");
+let vouchers=JSON.parse(localStorage.getItem("jd_vouchers")||"null")||[
+{id:"SEGAR10",type:"percent",value:10,min:30000},
+{id:"HEMAT5K",type:"amount",value:5000,min:25000},
+{id:"FREEONGKIR",type:"shipping",value:0,min:20000}
+];
+let reviews=JSON.parse(localStorage.getItem("jd_reviews")||"[]");
+let flashSales=JSON.parse(localStorage.getItem("jd_flash")||"[]");
+let bogos=JSON.parse(localStorage.getItem("jd_bogo")||"[]");
+let drivers=["Dimas","Rizky","Fajar","Aldi","Bagas","Nanda"];
+let selectedProduct=null;
+
+function save(){
+localStorage.setItem("jd_menu",JSON.stringify(menu));
+localStorage.setItem("jd_orders",JSON.stringify(orders));
+localStorage.setItem("jd_expenses",JSON.stringify(expenses));
+localStorage.setItem("jd_vouchers",JSON.stringify(vouchers));
+localStorage.setItem("jd_reviews",JSON.stringify(reviews));
+localStorage.setItem("jd_flash",JSON.stringify(flashSales));
+localStorage.setItem("jd_bogo",JSON.stringify(bogos));
+}
+function rp(n){return "Rp"+Number(n||0).toLocaleString("id-ID")}
+function toast(s){
+let t=document.getElementById("toast");t.innerText=s;t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),2500);
+}
+function page(p){
+["home","checkoutPage","trackingPage","ownerPage","cashierPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(p).classList.remove("hidden");
+window.scrollTo(0,0);
+if(p==="trackingPage")renderTracking();
+if(p==="ownerPage")renderOwner();
+if(p==="cashierPage")renderCashier();
+}
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+function getFlash(id){return flashSales.find(f=>f.id===id&&f.stock>0)}
+function getBogo(id){return bogos.find(f=>f.id===id&&f.stock>0)}
+
+function renderMenu(){
+let targets={drink:"drinkMenu",smoothie:"smoothieMenu",other:"otherMenu"};
+for(let cat in targets){
+let box=document.getElementById(targets[cat]);box.innerHTML="";
+menu.filter(m=>m.category===cat).forEach(m=>{
+let f=getFlash(m.id),b=getBogo(m.id);
+box.innerHTML+=`<div class="card">
+<img src="${m.image}" alt="${m.name}" onerror="this.src='https://placehold.co/400x300?text=Juicy+Day'">
+<h3>${m.name}</h3>
+${f?`<div class="promo">🔥 FLASH SALE ${rp(f.price)} <small>Stok promo ${f.stock}</small></div>`:""}
+${b?`<div class="promo">🎁 BUY 1 GET 1 <small>Stok promo ${b.stock}</small></div>`:""}
+<div class="price">${rp(m.price)}</div>
+<div>📦 Stok: ${m.stock}</div>
+<button ${m.stock<=0?"disabled":""} onclick="selectItem(${m.id})" style="width:100%">${m.stock>0?"+ Tambah":"Habis"}</button>
+</div>`;
+});
+}
+renderPromoHome();renderReviews();renderBogoOptions();
+}
+function renderPromoHome(){
+let all=menu.filter(m=>getFlash(m.id)||getBogo(m.id));
+document.getElementById("promoHome").innerHTML=all.length?`
+<div class="panel"><h2>🔥 Promo Spesial Juicy Day</h2>
+<div class="grid">${all.map(m=>`<div class="promo">
+<strong>${m.name}</strong><br>
+${getFlash(m.id)?`🔥 Flash Sale ${rp(getFlash(m.id).price)}`:""}
+${getBogo(m.id)?"🎁 Buy 1 Get 1":""}
+<button onclick="selectItem(${m.id})">Pesan</button>
+</div>`).join("")}</div></div>`:"";
+}
+
+function selectItem(id){
+selectedProduct=menu.find(x=>x.id===id);
+let m=selectedProduct,f=getFlash(id),b=getBogo(id),content=document.getElementById("modalContent");
+let promoInfo=(f?`<div class="option"><label><input type="checkbox" id="useFlash"> 🔥 Gunakan Flash Sale ${rp(f.price)}</label></div>`:"")+(b?`<div class="option"><label><input type="checkbox" id="useBogo"> 🎁 Buy 1 Get 1</label></div>`:"");
+content.innerHTML=`<button class="close" onclick="closeModal()">✕</button>
+<h2>${m.name}</h2>${promoInfo}
+<h3>🥤 Ukuran</h3>
+${["Regular|0","Large|5000"].map((x,i)=>{let[n,p]=x.split("|");return `<div class="option"><label><input type="radio" name="size" value="${n}" data-price="${p}" ${i===0?"checked":""}> ${n} ${i===1?"(+Rp5.000)":""}</label></div>`}).join("")}
+<h3>🍬 Pilihan Gula</h3>
+${["Normal","Less Sugar","No Sugar"].map((x,i)=>`<div class="option"><label><input type="radio" name="sugar" value="${x}" ${i===0?"checked":""}> ${x}</label></div>`).join("")}
+<h3>🧊 Pilihan Es</h3>
+${["Normal Ice","Less Ice","No Ice"].map((x,i)=>`<div class="option"><label><input type="radio" name="ice" value="${x}" ${i===0?"checked":""}> ${x}</label></div>`).join("")}
+<h3>🧋 Topping</h3>
+${["Chia Seed|3000","Nata de Coco|3000","Jelly|3000","Yakult|5000","Yogurt|5000","Madu|3000","Oreo|3000","Whipped Cream|4000"].map(x=>{let[n,p]=x.split("|");return `<div class="option"><label><input type="checkbox" name="top" value="${n}" data-price="${p}"> ${n} (+${rp(p)})</label></div>`}).join("")}
+<label>Jumlah</label><input id="drinkQty" type="number" min="1" max="${m.stock}" value="1">
+<button style="width:100%" onclick="addDrink()">Tambahkan</button>`;
+document.getElementById("modal").classList.remove("hidden");
+}
+function addDrink(){
+let qty=Math.max(1,+document.getElementById("drinkQty").value||1);
+if(qty>selectedProduct.stock){toast("Stok tidak cukup");return}
+let sugar=document.querySelector('input[name="sugar"]:checked').value,
+ice=document.querySelector('input[name="ice"]:checked').value,
+size=document.querySelector('input[name="size"]:checked'),
+sizePrice=+size.dataset.price,
+tops=[...document.querySelectorAll('input[name="top"]:checked')].map(x=>({name:x.value,price:+x.dataset.price})),
+extra=tops.reduce((a,b)=>a+b.price,0),
+f=getFlash(selectedProduct.id),b=getBogo(selectedProduct.id),
+useF=!!document.getElementById("useFlash")?.checked,
+useB=!!document.getElementById("useBogo")?.checked;
+if(useF&&f&&qty>f.stock){toast("Stok Flash Sale tidak cukup");return}
+if(useB&&b&&qty>b.stock){toast("Stok B1G1 tidak cukup");return}
+if(useF&&f)f.stock-=qty;
+if(useB&&b)b.stock-=qty;
+let price=useF&&f?f.price:selectedProduct.price+sizePrice+extra;
+cart.push({id:selectedProduct.id,name:selectedProduct.name,price,basePrice:selectedProduct.price,qty,sugar,ice,size:size.value,tops,category:selectedProduct.category,bogo:useB});
+closeModal();animateCart();toast("🍹 Ditambahkan ke keranjang!");
+save();renderMenu();
+}
+function animateCart(){
+document.querySelector(".cart").style.animation="pop .4s";
+setTimeout(()=>document.querySelector(".cart").style.animation="",450);
+document.getElementById("cartCount").innerText=cart.reduce((a,b)=>a+b.qty,0);
+}
+
+/* KERANJANG */
+function subtotal(){return cart.reduce((a,b)=>a+b.price*b.qty,0)}
+function openCart(){
+if(!cart.length){toast("Keranjang kosong");return}
+document.getElementById("modalContent").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>🛒 Keranjang</h2>
+${cart.map((x,i)=>`<div class="row"><div><strong>${x.name}</strong><br>${x.size||""} ${x.sugar||""} | ${x.ice||""}<br>${x.tops?.length?"Topping: "+x.tops.map(t=>t.name).join(", "):""}<br>${x.bogo?"🎁 B1G1 ":""}${rp(x.price)} × ${x.qty}</div>
+<div><button class="secondary" onclick="changeQty(${i},-1)">−</button><button class="secondary" onclick="changeQty(${i},1)">+</button><button class="danger" onclick="removeCart(${i})">×</button></div></div><hr>`).join("")}
+<h3>Total ${rp(subtotal())}</h3><button style="width:100%" onclick="checkout()">Checkout</button>`;
+document.getElementById("modal").classList.remove("hidden");
+}
+function changeQty(i,n){
+let m=menu.find(x=>x.id===cart[i].id);
+if(n>0&&cart[i].qty>=m.stock){toast("Stok tidak cukup");return}
+cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);
+animateCart();if(cart.length)openCart();else closeModal();
+}
+function removeCart(i){cart.splice(i,1);animateCart();if(cart.length)openCart();else closeModal()}
+
+/* CHECKOUT */
+function checkout(){closeModal();selectedVoucher=null;page("checkoutPage");renderCheckout()}
+function renderCheckout(){
+document.getElementById("checkoutItems").innerHTML=cart.map(x=>`<div class="row"><span>${x.name} × ${x.qty}<br>${x.size||""} ${x.sugar||""} / ${x.ice||""}${x.tops.length?"<br>Topping: "+x.tops.map(t=>t.name).join(", "):""}${x.bogo?"<br>🎁 Promo B1G1":""}</span><strong>${rp(x.price*x.qty)}</strong></div><hr>`).join("");
+renderVouchers();updateSummary();paymentView();
+}
+function renderVouchers(){
+document.getElementById("voucherList").innerHTML=vouchers.map((v,i)=>`
+<div class="option"><div class="row"><div><strong>🎟️ ${v.id}</strong><br><small>${v.type==="percent"?v.value+"%":v.type==="amount"?rp(v.value):"Gratis ongkir"} • Min ${rp(v.min)}</small></div>
+<button ${subtotal()<v.min?"disabled":""} onclick="useVoucher(${i})">${selectedVoucher===i?"Dipakai ✓":"Gunakan"}</button></div></div>`).join("")||"Voucher belum tersedia.";
+}
+function useVoucher(i){if(subtotal()<vouchers[i].min)return;selectedVoucher=i;renderVouchers();updateSummary();toast("Voucher dipakai!")}
+function discount(){
+if(selectedVoucher===null)return 0;
+let v=vouchers[selectedVoucher];if(subtotal()<v.min)return 0;
+return v.type==="percent"?Math.floor(subtotal()*v.value/100):v.type==="amount"?Math.min(v.value,subtotal()):0;
+}
+function ship(){
+let s=+document.getElementById("shipping").value;
+if(selectedVoucher!==null&&vouchers[selectedVoucher].type==="shipping"&&subtotal()>=vouchers[selectedVoucher].min)return 0;
+return s;
+}
+function updateSummary(){
+if(!document.getElementById("paymentSummary"))return;
+document.getElementById("paymentSummary").innerHTML=`<div class="row">Subtotal <span>${rp(subtotal())}</span></div><div class="row">Voucher <span>-${rp(discount())}</span></div><div class="row">Ongkir <span>${rp(ship())}</span></div><hr><div class="row"><strong>Total</strong><strong>${rp(subtotal()-discount()+ship())}</strong></div>`;
+renderVouchers();
+}
+function paymentView(){
+let p=document.getElementById("payment").value,d=document.getElementById("paymentDetails");
+if(p==="QRIS"){
+d.innerHTML=`<div class="panel" style="text-align:center"><h3>📱 QRIS DEMO</h3><div class="qr" id="fakeQR"></div><small>Barcode simulasi, bukan pembayaran asli.</small></div>`;
+fakeQR();
+}else if(p==="Transfer Bank"){
+d.innerHTML=`<div class="panel"><h3>🏦 Transfer Bank</h3><p>Bank BCA</p><strong>1234567890</strong><p>Nama: Juicy Day Demo</p><button class="secondary" onclick="copyAccount()">Salin Rekening</button></div>`;
+}else d.innerHTML=`<div class="panel">Pembayaran dilakukan saat pesanan diterima.</div>`;
+}
+function copyAccount(){navigator.clipboard?.writeText("1234567890");toast("Nomor rekening disalin")}
+function fakeQR(){
+let q=document.getElementById("fakeQR");if(!q)return;
+q.innerHTML="";let seed=123456;
+for(let i=0;i<441;i++){
+seed=(seed*9301+49297)%233280;let b=seed/233280>.5,x=i%21,y=Math.floor(i/21);
+let f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+if(f){let fx=x<7?x:x-14,fy=y<7?y:y-14;b=fx===0||fx===6||fy===0||fy===6||(fx>=2&&fx<=4&&fy>=2&&fy<=4)}
+q.innerHTML+=`<div class="${b?"black":""}"></div>`;
+}
+}
+function pay(){
+let name=document.getElementById("buyerName").value.trim(),address=document.getElementById("buyerAddress").value.trim(),phone=document.getElementById("buyerPhone").value.trim();
+if(!name||!address||!phone){toast("Lengkapi nama, alamat dan nomor telepon");return}
+let p=document.getElementById("payment").value,total=subtotal()-discount()+ship();
+let o={id:"JD-"+Date.now().toString().slice(-8),name,address,phone,items:JSON.parse(JSON.stringify(cart)),subtotal:subtotal(),discount:discount(),shipping:ship(),total,payment:p,paymentStatus:p==="COD"?"Belum dibayar":"Demo berhasil",status:"Pesanan diterima",driver:drivers[Math.floor(Math.random()*drivers.length)],date:new Date().toISOString(),type:"delivery",voucher:selectedVoucher===null?"-":vouchers[selectedVoucher].id};
+document.getElementById("modalContent").innerHTML=`<div style="text-align:center;animation:success .6s"><div style="font-size:75px">✅</div><h2>Pembayaran Berhasil!</h2><p>${rp(total)}</p><p>Pesanan sedang diproses.</p></div>`;
+document.getElementById("modal").classList.remove("hidden");
+setTimeout(()=>{
+orders.unshift(o);
+cart.forEach(x=>{let m=menu.find(a=>a.id===x.id);if(m)m.stock=Math.max(0,m.stock-x.qty)});
+cart=[];selectedVoucher=null;save();renderMenu();animateCart();closeModal();page("trackingPage");
+},1800);
+}
+
+/* TRACKING */
+function renderTracking(){
+let box=document.getElementById("tracking"),list=orders.filter(o=>o.type==="delivery");
+if(!list.length){box.innerHTML="<p>Belum ada pesanan.</p>";return}
+box.innerHTML=list.map(o=>`
+<div class="panel"><h3>${o.id}</h3><p>${o.name}</p><p>${o.address}</p><p>Total ${rp(o.total)}</p>
+<p>Status: <span class="badge">${o.status}</span></p><p>🛵 Driver: ${o.driver}</p>
+<div class="driver-track"><div class="driver">🛵</div></div>
+<div class="panel"><strong>📍 Peta Simulasi</strong>
+<div style="height:200px;background:#e9f0e7;position:relative;border-radius:12px;overflow:hidden">
+<div style="position:absolute;left:10%;top:20%;font-size:25px">🏪</div>
+<div style="position:absolute;left:75%;top:70%;font-size:25px">🏠</div>
+<div style="position:absolute;left:45%;top:40%;font-size:25px">🛵</div>
+</div><small>Lokasi kurir merupakan simulasi.</small></div>
+${["Pesanan diterima","Menyiapkan pesanan","Kurir ditugaskan","Dalam perjalanan","Selesai"].map(s=>`<p>${o.status===s?"🟢":"⚪"} ${s}</p>`).join("")}
+${o.status==="Selesai"&&!o.review?`<button onclick="reviewOrder('${o.id}')">⭐ Beri Review</button>`:""}
+</div>`).join("");
+}
+function reviewOrder(id){
+let s=prompt("Beri bintang 1–5"),comment=prompt("Tulis review");
+if(!s||!comment)return;
+s=Math.max(1,Math.min(5,+s));
+let o=orders.find(x=>x.id===id);o.review=true;
+reviews.unshift({name:o.name,stars:s,comment});save();renderTracking();renderReviews();toast("Review terkirim!");
+}
+function renderReviews(){
+document.getElementById("reviews").innerHTML=reviews.length?reviews.map(r=>`<div class="option"><strong>${r.name}</strong><div class="stars">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</div><p>${r.comment}</p></div>`).join(""):"Belum ada review.";
+}
+
+/* LOGIN */
+function login(type){
+document.getElementById("modalContent").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>🔐 Login ${type==="owner"?"Owner":"Kasir"}</h2>
+<input id="loginUser" placeholder="Username"><input id="loginPass" type="password" placeholder="Password">
+<button style="width:100%" onclick="doLogin('${type}')">Login</button>
+<p><small>Demo: ${type==="owner"?"owner / owner123":"kasir / kasir123"}</small></p>`;
+document.getElementById("modal").classList.remove("hidden");
+}
+function doLogin(t){
+let u=document.getElementById("loginUser").value,p=document.getElementById("loginPass").value;
+if(t==="owner"&&u==="owner"&&p==="owner123"){closeModal();page("ownerPage")}
+else if(t==="cashier"&&u==="kasir"&&p==="kasir123"){closeModal();page("cashierPage")}
+else toast("Login salah!");
+}
+
+/* FOTO MENU */
+function compressImage(file,callback){
+let reader=new FileReader();
+reader.onload=function(){
+let img=new Image();
+img.onload=function(){
+let canvas=document.createElement("canvas"),max=800,scale=Math.min(1,max/Math.max(img.width,img.height));
+canvas.width=img.width*scale;canvas.height=img.height*scale;
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+callback(canvas.toDataURL("image/jpeg",0.75));
+};
+img.src=reader.result;
+};
+reader.readAsDataURL(file);
+}
+function previewNewImage(){
+let file=document.getElementById("newImage").files[0];if(!file)return;
+if(!file.type.startsWith("image/")){toast("File harus berupa gambar");return}
+compressImage(file,function(img){
+document.getElementById("imagePreview").innerHTML=`<img src="${img}" style="width:150px;height:150px;object-fit:cover;border-radius:15px">`;
+});
+}
+function addMenu(){
+let name=document.getElementById("newName").value.trim(),price=+document.getElementById("newPrice").value,stock=+document.getElementById("newStock").value,category=document.getElementById("newCategory").value,file=document.getElementById("newImage").files[0];
+if(!name||price<=0||stock<0){toast("Isi data menu dengan benar");return}
+if(!file){toast("Pilih foto menu");return}
+compressImage(file,function(img){
+menu.push({id:Date.now(),name,price,stock,category,image:img});
+save();renderMenu();renderOwner();
+document.getElementById("newName").value="";
+document.getElementById("newPrice").value="";
+document.getElementById("newStock").value="";
+document.getElementById("newImage").value="";
+document.getElementById("imagePreview").innerHTML="";
+toast("Menu dan foto berhasil ditambahkan!");
+});
+}
+function editMenu(id){
+let m=menu.find(x=>x.id===id);
+document.getElementById("modalContent").innerHTML=`
+<button class="close" onclick="closeModal()">✕</button>
+<h2>✏️ Edit Menu</h2>
+<label>Nama Menu</label><input id="editName" value="${safe(m.name)}">
+<label>Harga</label><input id="editPrice" type="number" value="${m.price}">
+<label>Stok</label><input id="editStock" type="number" value="${m.stock}">
+<label>Kategori</label><select id="editCategory">
+<option value="drink" ${m.category==="drink"?"selected":""}>Menu Jus</option>
+<option value="smoothie" ${m.category==="smoothie"?"selected":""}>Smoothies</option>
+<option value="other" ${m.category==="other"?"selected":""}>Minuman Segar</option>
+</select>
+<h3>📷 Foto Menu Saat Ini</h3>
+<img src="${m.image}" style="width:100%;max-width:250px;height:200px;object-fit:cover;border-radius:15px">
+<label>📸 Pilih Foto Baru</label>
+<input type="file" id="editImage" accept="image/*"><div id="editPreview"></div>
+<button style="width:100%;margin-top:15px" onclick="saveEditMenu(${id})">💾 Simpan Perubahan</button>`;
+document.getElementById("modal").classList.remove("hidden");
+document.getElementById("editImage").onchange=function(){
+let file=this.files[0];if(!file)return;
+if(!file.type.startsWith("image/")){toast("File harus berupa gambar");this.value="";return}
+compressImage(file,function(img){
+document.getElementById("editPreview").innerHTML=`<p>Preview Foto Baru:</p><img src="${img}" style="width:100%;max-width:250px;height:200px;object-fit:cover;border-radius:15px">`;
+});
+};
+}
+function saveEditMenu(id){
+let m=menu.find(x=>x.id===id),name=document.getElementById("editName").value.trim(),price=+document.getElementById("editPrice").value,stock=+document.getElementById("editStock").value,category=document.getElementById("editCategory").value,file=document.getElementById("editImage").files[0];
+if(!name||price<=0||stock<0){toast("Data menu tidak valid!");return}
+function finish(image){
+m.name=name;m.price=price;m.stock=stock;m.category=category;m.image=image;
+save();renderMenu();renderOwner();closeModal();toast("Foto dan menu berhasil diubah!");
+}
+if(file){compressImage(file,finish)}else{finish(m.image)}
+}
+function safe(s){return String(s).replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")}
+function deleteMenu(id){
+if(!confirm("Hapus menu ini?"))return;
+menu=menu.filter(x=>x.id!==id);flashSales=flashSales.filter(x=>x.id!==id);bogos=bogos.filter(x=>x.id!==id);
+save();renderMenu();renderOwner();
+}
+
+/* VOUCHER */
+function addVoucher(){
+let id=document.getElementById("voucherName").value.trim().toUpperCase(),value=+document.getElementById("voucherValue").value,type=document.getElementById("voucherType").value,min=+document.getElementById("voucherMin").value||0;
+if(!id){toast("Masukkan nama voucher");return}
+if(vouchers.some(v=>v.id===id)){toast("Voucher sudah ada");return}
+if(type!=="shipping"&&value<=0){toast("Masukkan nilai voucher");return}
+vouchers.push({id,type,value,min});save();renderOwner();toast("Voucher dibuat!");
+}
+function deleteVoucher(i){vouchers.splice(i,1);save();renderOwner();}
+
+/* FLASH SALE */
+function renderPromoOptions(){
+let s=document.getElementById("flashMenu");
+if(s)s.innerHTML=menu.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+}
+function createFlash(){
+let id=+document.getElementById("flashMenu").value,price=+document.getElementById("flashPrice").value,stock=+document.getElementById("flashStock").value;
+if(!menu.find(m=>m.id===id)||price<=0||stock<=0){toast("Data Flash Sale tidak valid");return}
+flashSales=flashSales.filter(f=>f.id!==id);flashSales.push({id,price,stock});
+save();renderMenu();renderOwner();toast("Flash Sale diaktifkan!");
+}
+function deleteFlash(id){flashSales=flashSales.filter(f=>f.id!==id);save();renderMenu();renderOwner()}
+
+/* B1G1 */
+function renderBogoOptions(){
+let s=document.getElementById("bogoMenu");if(!s)return;
+s.innerHTML=menu.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+}
+function createBogo(){
+let id=+document.getElementById("bogoMenu").value,stock=+document.getElementById("bogoStock").value;
+if(!menu.find(m=>m.id===id)||stock<=0){toast("Data B1G1 tidak valid");return}
+bogos=bogos.filter(b=>b.id!==id);bogos.push({id,stock});
+save();renderMenu();renderOwner();toast("Promo Buy 1 Get 1 aktif!");
+}
+function deleteBogo(id){bogos=bogos.filter(b=>b.id!==id);save();renderMenu();renderOwner()}
+
+/* DASHBOARD PENGELUARAN */
+function expenseLocalDate(d=new Date()){
+let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+return `${y}-${m}-${day}`;
+}
+function expenseWeekStart(d=new Date()){
+let x=new Date(d);x.setHours(0,0,0,0);
+let day=x.getDay();x.setDate(x.getDate()-(day===0?6:day-1));
+return expenseLocalDate(x);
+}
+function expenseSum(list){return list.reduce((sum,x)=>sum+Number(x.price||0),0)}
+function expenseEscape(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function submitExpense(event){
+event.preventDefault();
+let editId=document.getElementById("expenseEditId").value;
+let item={
+id:editId||String(Date.now()),
+name:document.getElementById("expenseName").value.trim(),
+category:document.getElementById("expenseCategory").value,
+quantity:Number(document.getElementById("expenseQuantity").value),
+price:Number(document.getElementById("expensePrice").value),
+date:document.getElementById("expenseDate").value,
+note:document.getElementById("expenseNote").value.trim()
+};
+if(!item.name||!item.category||!item.date||item.quantity<1||item.price<1){toast("Lengkapi data pengeluaran dengan benar");return}
+if(editId)expenses=expenses.map(x=>String(x.id)===String(editId)?item:x);
+else expenses.unshift(item);
+save();resetExpenseForm();renderExpenses();toast(editId?"Pengeluaran diperbarui":"Pengeluaran berhasil disimpan");
+}
+function resetExpenseForm(){
+let form=document.getElementById("expenseForm");if(!form)return;
+form.reset();document.getElementById("expenseEditId").value="";
+document.getElementById("expenseDate").value=expenseLocalDate();
+document.getElementById("expenseSubmit").innerText="💾 Simpan Pengeluaran";
+}
+function editExpense(id){
+let x=expenses.find(a=>String(a.id)===String(id));if(!x)return;
+document.getElementById("expenseEditId").value=x.id;
+document.getElementById("expenseName").value=x.name;
+document.getElementById("expenseCategory").value=x.category;
+document.getElementById("expenseQuantity").value=x.quantity;
+document.getElementById("expensePrice").value=x.price;
+document.getElementById("expenseDate").value=x.date;
+document.getElementById("expenseNote").value=x.note||"";
+document.getElementById("expenseSubmit").innerText="💾 Simpan Perubahan";
+document.getElementById("expenseDashboard").scrollIntoView({behavior:"smooth"});
+}
+function deleteExpense(id){
+if(!confirm("Yakin ingin menghapus catatan pengeluaran ini?"))return;
+expenses=expenses.filter(x=>String(x.id)!==String(id));save();renderExpenses();toast("Catatan pengeluaran dihapus");
+}
+function renderExpenses(){
+if(!document.getElementById("expenseList"))return;
+let today=expenseLocalDate(),weekStart=expenseWeekStart(),now=new Date();
+let monthPrefix=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+let daily=expenses.filter(x=>x.date===today);
+let weekly=expenses.filter(x=>x.date>=weekStart&&x.date<=today);
+let monthly=expenses.filter(x=>String(x.date).startsWith(monthPrefix));
+let paid=orders.filter(o=>o.paymentStatus==="Demo berhasil"||o.paymentStatus==="Lunas");
+let monthSales=paid.filter(o=>String(o.date||"").slice(0,7)===monthPrefix).reduce((sum,o)=>sum+Number(o.total||0),0);
+let monthExpenses=expenseSum(monthly),profit=monthSales-monthExpenses;
+document.getElementById("expenseToday").innerText=rp(expenseSum(daily));
+document.getElementById("expenseWeek").innerText=rp(expenseSum(weekly));
+document.getElementById("expenseMonth").innerText=rp(monthExpenses);
+let profitEl=document.getElementById("expenseProfit");
+profitEl.innerText=rp(profit);profitEl.className=profit<0?"profit-negative":"profit-positive";
+let filter=document.getElementById("expenseFilter")?.value||"all";
+let shown=[...expenses];
+if(filter==="today")shown=shown.filter(x=>x.date===today);
+if(filter==="week")shown=shown.filter(x=>x.date>=weekStart&&x.date<=today);
+if(filter==="month")shown=shown.filter(x=>String(x.date).startsWith(monthPrefix));
+shown.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+document.getElementById("expenseList").innerHTML=shown.length?shown.map(x=>`
+<tr><td>${expenseEscape(x.date)}</td><td>${expenseEscape(x.name)}</td>
+<td>${expenseEscape(x.category)}</td><td>${Number(x.quantity)}</td>
+<td>${rp(x.price)}</td><td>${expenseEscape(x.note||"-")}</td>
+<td><button class="secondary" onclick="editExpense('${String(x.id).replace(/'/g,"\\'")}')">Edit</button>
+<button class="danger" onclick="deleteExpense('${String(x.id).replace(/'/g,"\\'")}')">Hapus</button></td></tr>`).join(""):`<tr><td colspan="7" style="text-align:center;padding:22px">Belum ada catatan pengeluaran.</td></tr>`;
+document.getElementById("expenseFilteredTotal").innerText="Total sesuai filter: "+rp(expenseSum(shown));
+}
+function printExpenseReport(){
+let today=expenseLocalDate(),now=new Date(),monthPrefix=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+let filter=document.getElementById("expenseFilter")?.value||"all",shown=[...expenses];
+if(filter==="today")shown=shown.filter(x=>x.date===today);
+if(filter==="week"){let start=expenseWeekStart();shown=shown.filter(x=>x.date>=start&&x.date<=today)}
+if(filter==="month")shown=shown.filter(x=>String(x.date).startsWith(monthPrefix));
+shown.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+let title=filter==="today"?"Hari Ini":filter==="week"?"Minggu Ini":filter==="month"?"Bulan Ini":"Semua Pengeluaran";
+document.getElementById("expensePrint").innerHTML=`
+<h2 style="text-align:center">JUICY DAY</h2><h3 style="text-align:center">Laporan Pengeluaran - ${title}</h3>
+<p>Dicetak: ${new Date().toLocaleString("id-ID")}</p><hr>
+<table style="width:100%;border-collapse:collapse" border="1" cellpadding="7">
+<thead><tr><th>Tanggal</th><th>Nama Barang</th><th>Kategori</th><th>Jumlah</th><th>Total Harga</th><th>Keterangan</th></tr></thead>
+<tbody>${shown.map(x=>`<tr><td>${expenseEscape(x.date)}</td><td>${expenseEscape(x.name)}</td><td>${expenseEscape(x.category)}</td><td>${x.quantity}</td><td>${rp(x.price)}</td><td>${expenseEscape(x.note||"-")}</td></tr>`).join("")||'<tr><td colspan="6">Tidak ada data pengeluaran.</td></tr>'}</tbody>
+</table><h3 style="text-align:right">Total Pengeluaran: ${rp(expenseSum(shown))}</h3>`;
+document.body.classList.add("print-expenses");
+window.print();
+document.body.classList.remove("print-expenses");
+}
+
+/* OWNER */
+function renderOwner(){
+let paid=orders.filter(o=>o.paymentStatus==="Demo berhasil"||o.paymentStatus==="Lunas"),now=new Date();
+function sum(fn){return paid.filter(o=>fn(new Date(o.date))).reduce((a,b)=>a+b.total,0)}
+document.getElementById("salesToday").innerText=rp(sum(d=>d.toDateString()===now.toDateString()));
+document.getElementById("salesWeek").innerText=rp(sum(d=>{let s=new Date(now);s.setDate(now.getDate()-now.getDay());s.setHours(0,0,0,0);return d>=s}));
+document.getElementById("salesMonth").innerText=rp(sum(d=>d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()));
+document.getElementById("salesYear").innerText=rp(sum(d=>d.getFullYear()===now.getFullYear()));
+document.getElementById("ownerMenu").innerHTML=menu.map(m=>`
+<div class="option"><img src="${m.image}" style="width:100%;max-width:160px;height:120px;object-fit:cover;border-radius:12px">
+<strong>${m.name}</strong><br>${rp(m.price)} | Stok ${m.stock}<br>
+<button class="secondary" onclick="editMenu(${m.id})">✏️ Edit Menu & Foto</button>
+<button class="danger" onclick="deleteMenu(${m.id})">Hapus</button></div>`).join("");
+document.getElementById("ownerOrders").innerHTML=orders.map(o=>`<div class="option"><strong>${o.id}</strong> - ${o.name}<br>${rp(o.total)} | ${o.status}</div>`).join("");
+document.getElementById("ownerVouchers").innerHTML=vouchers.map((v,i)=>`<div class="option">${v.id} | Min ${rp(v.min)} <button class="danger" onclick="deleteVoucher(${i})">Hapus</button></div>`).join("");
+document.getElementById("ownerFlash").innerHTML=flashSales.map(f=>`<div class="option">${menu.find(m=>m.id===f.id)?.name||"-"} | ${rp(f.price)} | Stok ${f.stock}<button class="danger" onclick="deleteFlash(${f.id})">Hapus</button></div>`).join("");
+document.getElementById("ownerBogo").innerHTML=bogos.map(b=>`<div class="option">${menu.find(m=>m.id===b.id)?.name||"-"} | Stok ${b.stock}<button class="danger" onclick="deleteBogo(${b.id})">Hapus</button></div>`).join("");
+renderBogoOptions();renderPromoOptions();
+renderExpenses();
+if(document.getElementById("expenseDate")&&!document.getElementById("expenseDate").value)document.getElementById("expenseDate").value=expenseLocalDate();
+}
+
+/* KASIR */
+function openStoreOrder(){
+document.getElementById("modalContent").innerHTML=`
+<button class="close" onclick="closeModal()">✕</button><h2>🛍️ Pembelian di Tempat</h2>
+<input id="storeName" placeholder="Nama pelanggan">
+<div class="grid">${menu.filter(m=>m.stock>0).map(m=>`
+<div class="card"><img src="${m.image}"><strong>${m.name}</strong><p>${rp(m.price)}</p>
+<input type="number" id="qty-${m.id}" min="0" max="${m.stock}" value="0"></div>`).join("")}
+</div><button style="width:100%" onclick="createStoreOrder()">Buat Transaksi</button>`;
+document.getElementById("modal").classList.remove("hidden");
+}
+function createStoreOrder(){
+let name=document.getElementById("storeName").value.trim()||"Pelanggan",items=[];
+menu.forEach(m=>{
+let q=+(document.getElementById("qty-"+m.id)?.value||0);
+if(q>0&&q<=m.stock)items.push({id:m.id,name:m.name,price:m.price,basePrice:m.price,qty:q,sugar:"-",ice:"-",tops:[],category:m.category});
+});
+if(!items.length){toast("Pilih menu terlebih dahulu");return}
+items.forEach(x=>menu.find(m=>m.id===x.id).stock-=x.qty);
+let sub=items.reduce((a,b)=>a+b.price*b.qty,0);
+orders.unshift({id:"JD-"+Date.now().toString().slice(-8),name,address:"Pembelian di tempat",phone:"-",items,subtotal:sub,discount:0,shipping:0,total:sub,payment:"Tunai",paymentStatus:"Lunas",status:"Selesai",driver:"-",date:new Date().toISOString(),type:"store",voucher:"-"});
+save();closeModal();renderMenu();renderCashier();toast("Transaksi berhasil!");
+}
+function renderCashier(){
+let search=(document.getElementById("searchTransaction")?.value||"").toLowerCase(),filtered=orders.filter(o=>o.id.toLowerCase().includes(search)||o.name.toLowerCase().includes(search));
+document.getElementById("cashOrders").innerHTML=filtered.map(o=>`
+<div class="panel"><strong>${o.id}</strong><br>${o.name}<br>${rp(o.total)}<br>${o.payment} | ${o.paymentStatus}<br>Status: ${o.status}
+<button onclick="printReceipt('${o.id}')">🧾 Cetak Struk</button>
+<select onchange="updateStatus('${o.id}',this.value)">${["Pesanan diterima","Menyiapkan pesanan","Kurir ditugaskan","Dalam perjalanan","Selesai"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")||"Tidak ada transaksi.";
+document.getElementById("history").innerHTML=orders.map(o=>`<div class="option"><strong>${o.id}</strong><br>${o.name} | ${rp(o.total)}<button class="secondary" onclick="printReceipt('${o.id}')">Cetak</button></div>`).join("");
+let now=new Date(),paid=orders.filter(o=>o.paymentStatus==="Lunas"||o.paymentStatus==="Demo berhasil");
+function sum(fn){return paid.filter(o=>fn(new Date(o.date))).reduce((a,b)=>a+b.total,0)}
+document.getElementById("cashToday").innerText=rp(sum(d=>d.toDateString()===now.toDateString()));
+document.getElementById("cashWeek").innerText=rp(sum(d=>{let s=new Date(now);s.setDate(now.getDate()-now.getDay());s.setHours(0,0,0,0);return d>=s}));
+document.getElementById("cashMonth").innerText=rp(sum(d=>d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()));
+}
+function updateStatus(id,s){
+let o=orders.find(x=>x.id===id);o.status=s;
+if(s==="Selesai"&&o.payment==="COD")o.paymentStatus="Lunas";
+save();renderCashier();renderTracking();toast("Status diperbarui");
+}
+
+/* STRUK */
+function printReceipt(id){
+let o=orders.find(x=>x.id===id);
+document.getElementById("modalContent").innerHTML=`
+<div id="receipt" style="font-family:monospace">
+<h2 style="text-align:center">JUICY DAY</h2><p style="text-align:center">Fresh Fruits • Fresh Mood</p><hr>
+<p>No: ${o.id}</p><p>Tanggal: ${new Date(o.date).toLocaleString("id-ID")}</p>
+<p>Pelanggan: ${o.name}</p><p>${o.address}</p><hr>
+${o.items.map(x=>`<div>${x.name} x${x.qty}</div><div>${rp(x.price*x.qty)}</div>
+${x.tops?.length?`<small>Topping: ${x.tops.map(t=>t.name).join(", ")}</small><br>`:""}
+${x.sugar!=="-"?`<small>${x.sugar} | ${x.ice}</small><br>`:""}`).join("")}
+<hr><div>Subtotal: ${rp(o.subtotal)}</div><div>Voucher: -${rp(o.discount)}</div>
+<div>Ongkir: ${rp(o.shipping)}</div><strong>TOTAL: ${rp(o.total)}</strong><hr>
+<p>Metode: ${o.payment}</p><p>Status: ${o.paymentStatus}</p>
+<p style="text-align:center">Terima kasih telah membeli 💙</p>
+</div><button onclick="window.print()">🖨️ Cetak</button><button class="secondary" onclick="closeModal()">Tutup</button>`;
+document.getElementById("modal").classList.remove("hidden");
+}
+
+/* START */
+renderMenu();
+renderReviews();
+renderTracking();
+</script>
+</body>
+</html>
